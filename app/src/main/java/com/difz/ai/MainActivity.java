@@ -1,68 +1,35 @@
 package com.difz.ai;
-
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
 import android.provider.Settings;
-import android.view.Gravity;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-
+import android.util.DisplayMetrics;
+import android.widget.*;
 public class MainActivity extends Activity {
     TextView status;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setGravity(Gravity.CENTER);
-        layout.setPadding(60, 60, 60, 60);
-        layout.setBackgroundColor(Color.parseColor("#0B1220"));
-
-        TextView title = new TextView(this);
-        title.setText("DIFZXAI");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(36);
-        title.setGravity(Gravity.CENTER);
-
-        status = new TextView(this);
-        status.setTextColor(Color.parseColor("#8AB4FF"));
-        status.setTextSize(16);
-        status.setGravity(Gravity.CENTER);
-        status.setPadding(0, 30, 0, 60);
-
-        Button izin = new Button(this);
-        izin.setText("PASANG TANGAN (IZIN AKSESIBILITAS)");
-        izin.setOnClickListener(v ->
-            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        );
-
-        Button tes = new Button(this);
-        tes.setText("TES TAP DI TENGAH LAYAR");
-        tes.setOnClickListener(v -> {
-            if (AgentService.instance != null) {
-                int w = getResources().getDisplayMetrics().widthPixels;
-                int h = getResources().getDisplayMetrics().heightPixels;
-                AgentService.instance.tap(w / 2f, h / 2f);
-            }
+    protected void onCreate(Bundle b){
+        super.onCreate(b);
+        LinearLayout l=new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL); l.setPadding(60,80,60,60);
+        TextView t=new TextView(this); t.setText("Difzxai Agent"); t.setTextSize(32); l.addView(t);
+        status=new TextView(this); status.setTextSize(18); l.addView(status);
+        Button b1=new Button(this); b1.setText("PASANG TANGAN (IZIN AKSESIBILITAS)");
+        b1.setOnClickListener(v->startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        l.addView(b1);
+        Button b2=new Button(this); b2.setText("TES TAP DI TENGAH LAYAR (3 DETIK)");
+        b2.setOnClickListener(v->{
+            if(AgentService.instance==null){ Toast.makeText(this,"TANGAN BELUM NYAMBUNG",Toast.LENGTH_LONG).show(); return; }
+            Toast.makeText(this,"Tap dalam 3 detik, pencet Home sekarang!",Toast.LENGTH_LONG).show();
+            new Handler(getMainLooper()).postDelayed(()->{
+                DisplayMetrics m=getResources().getDisplayMetrics();
+                AgentService.instance.tap(m.widthPixels/2f,m.heightPixels/2f);
+            },3000);
         });
-
-        layout.addView(title);
-        layout.addView(status);
-        layout.addView(izin);
-        layout.addView(tes);
-        setContentView(layout);
+        l.addView(b2);
+        setContentView(l);
     }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        status.setText(AgentService.instance != null
-            ? "Tangan AI: TERPASANG"
-            : "Tangan AI: BELUM DIPASANG");
+    protected void onResume(){ super.onResume();
+        status.setText(AgentService.instance!=null?"Tangan AI: TERPASANG":"Tangan AI: BELUM TERPASANG");
     }
 }
