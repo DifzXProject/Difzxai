@@ -2,6 +2,7 @@ package com.difz.ai;
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.GestureDescription;
 import android.graphics.Path;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -26,7 +27,6 @@ public class AgentService extends AccessibilityService {
     }
     public void back(){ performGlobalAction(GLOBAL_ACTION_BACK); }
     public void home(){ performGlobalAction(GLOBAL_ACTION_HOME); }
-    public void recents(){ performGlobalAction(GLOBAL_ACTION_RECENTS); }
     public boolean typeText(String teks){
         AccessibilityNodeInfo n=getRootInActiveWindow();
         if(n==null) return false;
@@ -35,5 +35,24 @@ public class AgentService extends AccessibilityService {
         Bundle b=new Bundle();
         b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,teks);
         return f.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,b);
+    }
+    public String readScreen(){
+        StringBuilder s=new StringBuilder();
+        AccessibilityNodeInfo n=getRootInActiveWindow();
+        if(n!=null) baca(n,s,0);
+        return s.length()==0?"(layar kosong)":s.toString();
+    }
+    void baca(AccessibilityNodeInfo n,StringBuilder s,int d){
+        if(n==null||d>30||s.length()>6000) return;
+        CharSequence t=n.getText();
+        CharSequence c=n.getContentDescription();
+        String teks=t!=null?t.toString():(c!=null?c.toString():"");
+        if(!teks.trim().isEmpty()){
+            Rect r=new Rect(); n.getBoundsInScreen(r);
+            s.append("[").append(teks.trim()).append("] di x=")
+             .append(r.centerX()).append(" y=").append(r.centerY())
+             .append(n.isClickable()?" (bisa ditap)":"").append("\n");
+        }
+        for(int i=0;i<n.getChildCount();i++) baca(n.getChild(i),s,d+1);
     }
 }
