@@ -31,10 +31,12 @@ public class AgentService extends AccessibilityService {
         });
         WindowManager wm=(WindowManager)getSystemService(WINDOW_SERVICE);
         WindowManager.LayoutParams p=new WindowManager.LayoutParams(
-            180,180,Gravity.TOP|Gravity.END,20,300,
+            180,180,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT);
+        p.gravity=Gravity.TOP|Gravity.END;
+        p.x=20; p.y=300;
         wm.addView(tombol,p);
     }
     public void onAccessibilityEvent(AccessibilityEvent e){}
