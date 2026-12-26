@@ -1,18 +1,49 @@
 package com.difz.ai;
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.GestureDescription;
+import android.content.Intent;
 import android.graphics.Path;
+import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.Button;
 import android.widget.Toast;
 public class AgentService extends AccessibilityService {
     public static AgentService instance;
-    public void onServiceConnected(){ instance=this; Toast.makeText(this,"Tangan nyambung!",Toast.LENGTH_SHORT).show(); }
+    Button tombol;
+    public void onServiceConnected(){
+        instance=this;
+        Toast.makeText(this,"Tangan nyambung!",Toast.LENGTH_SHORT).show();
+        tampilkanPanel();
+    }
+    void tampilkanPanel(){
+        if(tombol!=null) return;
+        tombol=new Button(this);
+        tombol.setText("AI");
+        tombol.setOnClickListener(v->{
+            Intent i=new Intent(this,MainActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        });
+        WindowManager wm=(WindowManager)getSystemService(WINDOW_SERVICE);
+        WindowManager.LayoutParams p=new WindowManager.LayoutParams(
+            180,180,Gravity.TOP|Gravity.END,20,300,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT);
+        wm.addView(tombol,p);
+    }
     public void onAccessibilityEvent(AccessibilityEvent e){}
     public void onInterrupt(){}
-    public boolean onUnbind(android.content.Intent i){ instance=null; return super.onUnbind(i); }
+    public boolean onUnbind(Intent i){
+        instance=null;
+        if(tombol!=null){ ((WindowManager)getSystemService(WINDOW_SERVICE)).removeView(tombol); tombol=null; }
+        return super.onUnbind(i);
+    }
     void gesture(Path p,int dur,String nama){
         GestureDescription g=new GestureDescription.Builder()
             .addStroke(new GestureDescription.StrokeDescription(p,0,dur)).build();
