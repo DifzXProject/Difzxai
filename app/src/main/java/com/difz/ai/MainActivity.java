@@ -156,7 +156,7 @@ public class MainActivity extends Activity {
         }).start();
     }
     String tanyaGemini(String key,String prompt)throws Exception{
-        URL u=new URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+key);
+        URL u=new URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+key);
         HttpURLConnection c=(HttpURLConnection)u.openConnection();
         c.setRequestMethod("POST"); c.setDoOutput(true);
         c.setRequestProperty("Content-Type","application/json");
